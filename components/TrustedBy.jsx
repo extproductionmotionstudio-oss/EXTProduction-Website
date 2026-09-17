@@ -4,14 +4,14 @@ import { motion } from 'framer-motion';
 
 export default function TrustedBy() {
   const companies = [
-    'Autowrap', 'Superprofile', 'Higgsfield', 'Krevo AI', 'Qlero', 
-    'FX Buddy', 'Bynn Intelligence inc', 'Hutsy', 'Detector24', 
+    'Autowrap', 'Superprofile', 'Higgsfield', 'Krevo AI', 'Qlero',
+    'FX Buddy', 'Bynn Intelligence inc', 'Hutsy', 'Detector24',
     'Blackbox AI', 'ClinicEvo'
   ];
 
   return (
     <section className="trusted-by">
-      <motion.p 
+      <motion.p
         className="trusted-label"
         initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -20,7 +20,7 @@ export default function TrustedBy() {
       >
         Trusted by industry leaders
       </motion.p>
-      <motion.div 
+      <motion.div
         className="marquee-container"
         initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }}
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}

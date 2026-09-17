@@ -160,7 +160,7 @@ export default function OurWork({ onOpenModal }) {
         } else {
           try { vid.pause(); } catch (_) {}
           if (!isCardActive) {
-            vid.style.opacity = '0'; 
+            vid.style.opacity = '0';
             try { vid.currentTime = 0; } catch (_) {}
           }
         }

@@ -2,7 +2,7 @@ import './globals.css';
 import SmoothScroll from '../components/SmoothScroll';
 import CustomCursor from '../components/CustomCursor';
 
-const siteUrl = 'https://extproduction.com';
+const siteUrl = 'https://www.extproduction.com';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

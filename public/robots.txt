@@ -3,5 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://extproduction.com/sitemap.xml
 Sitemap: https://www.extproduction.com/sitemap.xml
