@@ -6,8 +6,6 @@ import { db } from '../../lib/firebase';
 import { getVideoPosterUrl } from '../../lib/videoOptimizer';
 import Link from 'next/link';
 
-const DEFAULT_HERO_VIDEO = "https://res.cloudinary.com/dpxpczyhh/video/upload/v1781972444/landscape__jupv1z.mp4";
-
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
@@ -39,12 +37,6 @@ export default function AdminDashboard() {
   });
   const [isSubmittingWork, setIsSubmittingWork] = useState(false);
 
-  // 3D iPad Hero Video State
-  const [heroVideoUrl, setHeroVideoUrl] = useState(DEFAULT_HERO_VIDEO);
-  const [heroVideoInput, setHeroVideoInput] = useState(DEFAULT_HERO_VIDEO);
-  const [isSavingHeroVideo, setIsSavingHeroVideo] = useState(false);
-  const [heroSaveSuccess, setHeroSaveSuccess] = useState(false);
-
   // Slot Notification Badge State
   const DEFAULT_NOTIFICATION_TEXT = "2 slots left for current month";
   const [slotText, setSlotText] = useState(DEFAULT_NOTIFICATION_TEXT);
@@ -52,6 +44,19 @@ export default function AdminDashboard() {
   const [slotEnabled, setSlotEnabled] = useState(true);
   const [isSavingSlot, setIsSavingSlot] = useState(false);
   const [slotSaveSuccess, setSlotSaveSuccess] = useState(false);
+
+  // Homepage Hero Content State
+  const DEFAULT_HERO_TITLE_LINE_1 = "Launch Partners For";
+  const DEFAULT_HERO_TITLE_LINE_2_PREFIX = "Industry Leaders in";
+  const DEFAULT_HERO_ROTATING_WORDS = "SaaS., AI., Fintech.";
+  const DEFAULT_HERO_DESCRIPTION = "High-converting motion design, product demos, and brand films crafted for high-growth tech companies.";
+
+  const [heroTitleLine1, setHeroTitleLine1] = useState(DEFAULT_HERO_TITLE_LINE_1);
+  const [heroTitleLine2Prefix, setHeroTitleLine2Prefix] = useState(DEFAULT_HERO_TITLE_LINE_2_PREFIX);
+  const [heroRotatingWords, setHeroRotatingWords] = useState(DEFAULT_HERO_ROTATING_WORDS);
+  const [heroDescription, setHeroDescription] = useState(DEFAULT_HERO_DESCRIPTION);
+  const [isSavingHero, setIsSavingHero] = useState(false);
+  const [heroSaveSuccess, setHeroSaveSuccess] = useState(false);
 
   const ADMIN_PASSWORD = "EXT124";
 
@@ -95,18 +100,6 @@ export default function AdminDashboard() {
       setLoadingWorks(false);
     });
 
-    // Listen for 3D iPad Hero Video settings
-    const heroDocRef = doc(db, 'settings', 'hero');
-    const unsubscribeHero = onSnapshot(heroDocRef, (docSnap) => {
-      if (docSnap.exists() && docSnap.data().videoUrl) {
-        setHeroVideoUrl(docSnap.data().videoUrl);
-        setHeroVideoInput(docSnap.data().videoUrl);
-      } else {
-        setHeroVideoUrl(DEFAULT_HERO_VIDEO);
-        setHeroVideoInput(DEFAULT_HERO_VIDEO);
-      }
-    });
-
     // Listen for Slot Notification Badge settings
     const notifDocRef = doc(db, 'settings', 'notification');
     const unsubscribeNotif = onSnapshot(notifDocRef, (docSnap) => {
@@ -126,11 +119,36 @@ export default function AdminDashboard() {
       }
     });
 
+    // Listen for Homepage Hero Content settings
+    const heroDocRef = doc(db, 'settings', 'hero');
+    const unsubscribeHero = onSnapshot(heroDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (typeof data.titleLine1 === 'string') {
+          setHeroTitleLine1(data.titleLine1);
+        }
+        if (typeof data.titleLine2Prefix === 'string') {
+          setHeroTitleLine2Prefix(data.titleLine2Prefix);
+        }
+        if (Array.isArray(data.rotatingWords)) {
+          setHeroRotatingWords(data.rotatingWords.join(', '));
+        }
+        if (typeof data.description === 'string') {
+          setHeroDescription(data.description);
+        }
+      } else {
+        setHeroTitleLine1(DEFAULT_HERO_TITLE_LINE_1);
+        setHeroTitleLine2Prefix(DEFAULT_HERO_TITLE_LINE_2_PREFIX);
+        setHeroRotatingWords(DEFAULT_HERO_ROTATING_WORDS);
+        setHeroDescription(DEFAULT_HERO_DESCRIPTION);
+      }
+    });
+
     return () => {
       unsubscribeLeads();
       unsubscribeWorks();
-      unsubscribeHero();
       unsubscribeNotif();
+      unsubscribeHero();
     };
   }, [isAuthenticated]);
 
@@ -223,44 +241,6 @@ export default function AdminDashboard() {
     setIsSubmittingWork(false);
   };
 
-  const handleSaveHeroVideo = async (e) => {
-    e.preventDefault();
-    if (!heroVideoInput.trim()) return alert("Please enter a valid video URL");
-
-    setIsSavingHeroVideo(true);
-    try {
-      await setDoc(doc(db, 'settings', 'hero'), {
-        videoUrl: heroVideoInput.trim(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      setHeroSaveSuccess(true);
-      setTimeout(() => setHeroSaveSuccess(false), 4000);
-    } catch (err) {
-      console.error(err);
-      alert("Error updating iPad video: " + err.message);
-    }
-    setIsSavingHeroVideo(false);
-  };
-
-  const handleResetHeroVideo = async () => {
-    if (window.confirm("Reset 3D iPad video to default Cloudinary video?")) {
-      setHeroVideoInput(DEFAULT_HERO_VIDEO);
-      setIsSavingHeroVideo(true);
-      try {
-        await setDoc(doc(db, 'settings', 'hero'), {
-          videoUrl: DEFAULT_HERO_VIDEO,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
-        setHeroSaveSuccess(true);
-        setTimeout(() => setHeroSaveSuccess(false), 4000);
-      } catch (err) {
-        console.error(err);
-        alert("Error resetting iPad video");
-      }
-      setIsSavingHeroVideo(false);
-    }
-  };
-
   const handleSaveSlotNotification = async (e) => {
     e.preventDefault();
     if (!slotTextInput.trim()) return alert("Please enter text for the slot badge");
@@ -283,6 +263,45 @@ export default function AdminDashboard() {
 
   const handlePresetSlot = (preset) => {
     setSlotTextInput(preset);
+  };
+
+  const handleSaveHeroContent = async (e) => {
+    e.preventDefault();
+    if (!heroTitleLine1.trim() && !heroTitleLine2Prefix.trim()) {
+      return alert("Please enter a main title");
+    }
+    if (!heroDescription.trim()) {
+      return alert("Please enter a homepage tagline/description");
+    }
+
+    const parsedRotatingWords = heroRotatingWords
+      .split(',')
+      .map((w) => w.trim())
+      .filter(Boolean);
+
+    setIsSavingHero(true);
+    try {
+      await setDoc(doc(db, 'settings', 'hero'), {
+        titleLine1: heroTitleLine1.trim(),
+        titleLine2Prefix: heroTitleLine2Prefix.trim(),
+        rotatingWords: parsedRotatingWords,
+        description: heroDescription.trim(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      setHeroSaveSuccess(true);
+      setTimeout(() => setHeroSaveSuccess(false), 4000);
+    } catch (err) {
+      console.error(err);
+      alert("Error updating homepage content: " + err.message);
+    }
+    setIsSavingHero(false);
+  };
+
+  const handleResetHeroDefaults = () => {
+    setHeroTitleLine1(DEFAULT_HERO_TITLE_LINE_1);
+    setHeroTitleLine2Prefix(DEFAULT_HERO_TITLE_LINE_2_PREFIX);
+    setHeroRotatingWords(DEFAULT_HERO_ROTATING_WORDS);
+    setHeroDescription(DEFAULT_HERO_DESCRIPTION);
   };
 
   if (!isAuthenticated) {
@@ -337,6 +356,12 @@ export default function AdminDashboard() {
           onClick={() => setActiveTab('works')}
         >
           Manage Portfolio ({works.length})
+        </button>
+        <button
+          className={`cta-button ${activeTab === 'homepage' ? 'primary-cta' : 'secondary-cta'}`}
+          onClick={() => setActiveTab('homepage')}
+        >
+          Homepage Content
         </button>
       </div>
 
@@ -1093,89 +1118,6 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* 3D iPad Hero Video Management Section */}
-          <div className="ipad-management-card glass" style={{ width: '100%', marginTop: '20px', padding: 'clamp(16px, 4vw, 32px)', borderRadius: '24px', border: '1px solid rgba(37, 99, 235, 0.25)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '20px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>📱 3D iPad Hero Video</h2>
-                  <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)', fontWeight: '600' }}>Live on Homepage</span>
-                </div>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '6px', margin: 0 }}>
-                  Change the video displayed inside the interactive 3D iPad on your homepage in real-time.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleResetHeroVideo}
-                className="cta-button secondary-cta"
-                style={{ padding: '8px 18px', fontSize: '0.85rem' }}
-              >
-                ↺ Reset to Default
-              </button>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '25px', alignItems: 'center' }}>
-              <form onSubmit={handleSaveHeroVideo} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.92rem', color: '#0f172a' }}>
-                    iPad Video URL (Direct MP4 / Cloudinary URL)
-                  </label>
-                  <input
-                    type="text"
-                    value={heroVideoInput}
-                    onChange={(e) => setHeroVideoInput(e.target.value)}
-                    placeholder="https://res.cloudinary.com/... or https://...mp4"
-                    className="admin-input"
-                    style={{ margin: 0, width: '100%' }}
-                    required
-                  />
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px', display: 'block' }}>
-                    Tip: Direct video links (.mp4 or Cloudinary) render automatically inside the 3D iPad screen.
-                  </span>
-                </div>
-
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-                  <button
-                    type="submit"
-                    className="cta-button primary-cta"
-                    disabled={isSavingHeroVideo}
-                    style={{ padding: '12px 28px', fontSize: '0.95rem' }}
-                  >
-                    {isSavingHeroVideo ? 'Saving to Homepage...' : '✓ Update iPad Video'}
-                  </button>
-                  {heroSaveSuccess && (
-                    <span style={{ color: '#059669', fontWeight: '600', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      ✓ Updated! Live on iPad now.
-                    </span>
-                  )}
-                </div>
-              </form>
-
-              {/* Video Preview Box */}
-              <div style={{ background: 'rgba(15, 23, 42, 0.04)', padding: '16px', borderRadius: '18px', border: '1px solid rgba(15, 23, 42, 0.08)' }}>
-                <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-                  Live iPad Video Preview:
-                </div>
-                <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
-                  <video
-                    key={heroVideoInput}
-                    src={heroVideoInput}
-                    controls
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    onError={(e) => {
-                      e.target.style.display = 'none';
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Live Slot Notification Badge Section */}
           <div className="slot-management-card glass" style={{ width: '100%', marginTop: '24px', padding: '32px', borderRadius: '24px', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '20px' }}>
@@ -1273,6 +1215,130 @@ export default function AdminDashboard() {
             </form>
           </div>
 
+        </div>
+      )}
+
+      {activeTab === 'homepage' && (
+        <div className="glass" style={{ padding: '32px', borderRadius: '24px', border: '1px solid rgba(37, 99, 235, 0.2)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px', marginBottom: '24px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: '700', color: '#0f172a', margin: 0 }}>Homepage Hero Title &amp; Tagline</h2>
+                <span className="badge" style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.3)', fontWeight: '600' }}>Live on Website</span>
+              </div>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginTop: '6px', marginBottom: 0 }}>
+                Edit the main homepage headline (including rotating accent words) and the tagline below it in real-time.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSaveHeroContent} style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '820px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.92rem', color: '#0f172a' }}>
+                  Main Title — Line 1
+                </label>
+                <input
+                  type="text"
+                  value={heroTitleLine1}
+                  onChange={(e) => setHeroTitleLine1(e.target.value)}
+                  placeholder="e.g. Launch Partners For"
+                  className="admin-input"
+                  style={{ margin: 0, width: '100%' }}
+                  required
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.92rem', color: '#0f172a' }}>
+                  Main Title — Line 2 Prefix
+                </label>
+                <input
+                  type="text"
+                  value={heroTitleLine2Prefix}
+                  onChange={(e) => setHeroTitleLine2Prefix(e.target.value)}
+                  placeholder="e.g. Industry Leaders in"
+                  className="admin-input"
+                  style={{ margin: 0, width: '100%' }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.92rem', color: '#0f172a' }}>
+                Main Title — Rotating Words (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={heroRotatingWords}
+                onChange={(e) => setHeroRotatingWords(e.target.value)}
+                placeholder="e.g. SaaS., AI., Fintech."
+                className="admin-input"
+                style={{ margin: 0, width: '100%' }}
+              />
+              <p style={{ margin: '6px 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Words cycle every 5 seconds at the end of Line 2. Enter a single word for static text, or leave blank for none.
+              </p>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '0.92rem', color: '#0f172a' }}>
+                Homepage Tagline / Description
+              </label>
+              <textarea
+                value={heroDescription}
+                onChange={(e) => setHeroDescription(e.target.value)}
+                placeholder="e.g. High-converting motion design, product demos, and brand films crafted for high-growth tech companies."
+                className="admin-input"
+                rows={3}
+                style={{ margin: 0, width: '100%', resize: 'vertical', minHeight: '88px', fontFamily: 'inherit' }}
+                required
+              />
+            </div>
+
+            {/* Live Preview */}
+            <div style={{ padding: '20px 24px', borderRadius: '16px', background: 'rgba(15, 23, 42, 0.04)', border: '1px solid rgba(15, 23, 42, 0.08)' }}>
+              <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)', marginBottom: '10px' }}>
+                Live Preview
+              </span>
+              <div style={{ fontSize: '1.35rem', fontWeight: '700', color: '#0f172a', lineHeight: 1.25, marginBottom: '8px' }}>
+                <div>{heroTitleLine1 || 'Launch Partners For'}</div>
+                <div>
+                  {heroTitleLine2Prefix}{' '}
+                  <span style={{ color: '#2563eb' }}>
+                    {heroRotatingWords.split(',').map((w) => w.trim()).filter(Boolean)[0] || ''}
+                  </span>
+                </div>
+              </div>
+              <p style={{ margin: 0, fontSize: '0.95rem', color: '#475569', lineHeight: 1.5 }}>
+                {heroDescription || DEFAULT_HERO_DESCRIPTION}
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="submit"
+                className="cta-button primary-cta"
+                disabled={isSavingHero}
+                style={{ padding: '12px 28px', fontSize: '0.95rem' }}
+              >
+                {isSavingHero ? 'Saving...' : '✓ Update Homepage Content'}
+              </button>
+              <button
+                type="button"
+                onClick={handleResetHeroDefaults}
+                className="cta-button secondary-cta"
+                style={{ padding: '12px 20px', fontSize: '0.9rem' }}
+              >
+                Reset to Default
+              </button>
+              {heroSaveSuccess && (
+                <span style={{ color: '#059669', fontWeight: '600', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  ✓ Updated! Live on website now.
+                </span>
+              )}
+            </div>
+          </form>
         </div>
       )}
 

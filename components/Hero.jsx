@@ -1,11 +1,15 @@
 "use client";
 
 import Link from 'next/link';
-import Ipad3D from './Ipad3D';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 
-const ROTATING_WORDS = ["SaaS.", "AI.", "Fintech."];
+const DEFAULT_TITLE_LINE_1 = "Launch Partners For";
+const DEFAULT_TITLE_LINE_2_PREFIX = "Industry Leaders in";
+const DEFAULT_ROTATING_WORDS = ["SaaS.", "AI.", "Fintech."];
+const DEFAULT_DESCRIPTION = "High-converting motion design, product demos, and brand films crafted for high-growth tech companies.";
 
 const wordUpBlurVariants = {
   hidden: {
@@ -35,14 +39,48 @@ const wordUpBlurVariants = {
 
 export default function Hero({ onOpenModal }) {
   const [wordIndex, setWordIndex] = useState(0);
+  const [titleLine1, setTitleLine1] = useState(DEFAULT_TITLE_LINE_1);
+  const [titleLine2Prefix, setTitleLine2Prefix] = useState(DEFAULT_TITLE_LINE_2_PREFIX);
+  const [rotatingWords, setRotatingWords] = useState(DEFAULT_ROTATING_WORDS);
+  const [description, setDescription] = useState(DEFAULT_DESCRIPTION);
 
-  // Automatically cycle word: SaaS. -> AI. -> Fintech. every 5 seconds
+  // Listen for live Homepage Hero content from Firestore
   useEffect(() => {
+    const unsubscribe = onSnapshot(doc(db, 'settings', 'hero'), (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (typeof data.titleLine1 === 'string') {
+          setTitleLine1(data.titleLine1);
+        }
+        if (typeof data.titleLine2Prefix === 'string') {
+          setTitleLine2Prefix(data.titleLine2Prefix);
+        }
+        if (Array.isArray(data.rotatingWords)) {
+          const cleaned = data.rotatingWords.map((w) => String(w).trim()).filter(Boolean);
+          setRotatingWords(cleaned);
+          setWordIndex(0);
+        }
+        if (typeof data.description === 'string') {
+          setDescription(data.description);
+        }
+      }
+    }, (err) => {
+      console.warn("Could not load hero content settings:", err);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Automatically cycle rotating words every 5 seconds
+  useEffect(() => {
+    if (rotatingWords.length <= 1) return;
     const timer = setInterval(() => {
-      setWordIndex((prev) => (prev + 1) % ROTATING_WORDS.length);
+      setWordIndex((prev) => (prev + 1) % rotatingWords.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [rotatingWords]);
+
+  const currentWord = rotatingWords.length > 0 ? rotatingWords[wordIndex % rotatingWords.length] : '';
 
   const handleViewWorkClick = (e) => {
     e.preventDefault();
@@ -62,45 +100,47 @@ export default function Hero({ onOpenModal }) {
   return (
     <section id="home" className="hero-section">
       <div className="hero-content">
-        {/* Main Headline with 2 structured, perfectly aligned lines */}
-        <motion.h1 
+        {/* Main Headline */}
+        <motion.h1
           className="hero-title"
           initial={{ opacity: 0, y: 22 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
-          <span className="hero-title-line">Premium Motion</span>
+          <span className="hero-title-line">{titleLine1}</span>
           <span className="hero-title-line hero-title-line-accent">
-            <span className="for-text">Films For</span>
-            <span className="rotating-word-container">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={ROTATING_WORDS[wordIndex]}
-                  variants={wordUpBlurVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  className="rotating-word"
-                >
-                  {ROTATING_WORDS[wordIndex]}
-                </motion.span>
-              </AnimatePresence>
-            </span>
+            <span className="for-text">{titleLine2Prefix}{titleLine2Prefix && currentWord ? ' ' : ''}</span>
+            {currentWord && (
+              <span className="rotating-word-container">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={currentWord}
+                    variants={wordUpBlurVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    className="rotating-word"
+                  >
+                    {currentWord}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            )}
           </span>
         </motion.h1>
 
-        {/* Clean, left-aligned original description */}
-        <motion.p 
+        {/* Clean, centered description */}
+        <motion.p
           className="hero-description"
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
         >
-          High-converting motion design, product demos, and brand films crafted for high-growth tech companies.
+          {description}
         </motion.p>
 
         {/* Action Buttons */}
-        <motion.div 
+        <motion.div
           className="hero-actions"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -111,12 +151,12 @@ export default function Hero({ onOpenModal }) {
               Book your project
             </Link>
           </motion.div>
-          
-          <motion.a 
+
+          <motion.a
             href="#work"
-            whileHover={{ scale: 1.04, y: -2 }} 
-            whileTap={{ scale: 0.96 }} 
-            className="cta-button secondary-cta hero-btn" 
+            whileHover={{ scale: 1.04, y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            className="cta-button secondary-cta hero-btn"
             onClick={handleViewWorkClick}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style={{ marginRight: '8px' }}>
@@ -126,32 +166,6 @@ export default function Hero({ onOpenModal }) {
           </motion.a>
         </motion.div>
       </div>
-
-      {/* Right column 3D Visual */}
-      <motion.div 
-        className="hero-visual"
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.2, type: "spring", bounce: 0.3, delay: 0.25 }}
-      >
-        <Ipad3D />
-
-        {/* Laurel Wreath Award Badge Centered at Bottom of iPad Area */}
-        <div className="ipad-award-badge">
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            style={{ display: 'flex', justifyContent: 'center', width: '100%' }}
-          >
-            <img 
-              src="/project.png" 
-              alt="# featured Project this month" 
-              className="award-badge-img"
-            />
-          </motion.div>
-        </div>
-      </motion.div>
     </section>
   );
 }

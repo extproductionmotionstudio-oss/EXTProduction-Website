@@ -425,53 +425,58 @@ section {
 /* Hero Section */
 .hero-section {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding-top: clamp(100px, 12vh, 140px);
-    padding-bottom: clamp(40px, 6vh, 80px);
-    gap: clamp(30px, 4vw, 60px);
+    justify-content: center;
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+    padding-top: clamp(100px, 14vh, 160px);
+    padding-bottom: clamp(60px, 8vh, 100px);
     width: 85%;
-    max-width: 1700px;
+    max-width: 1200px;
     margin: 0 auto;
     box-sizing: border-box;
+    text-align: center;
 }
 
 .hero-content {
-    flex: 1.15;
-    min-width: 0;
-    max-width: 680px;
+    width: 100%;
+    max-width: 860px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
+    align-items: center;
+    text-align: center;
+    margin: 0 auto;
 }
 
 .hero-title {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    font-size: clamp(2.4rem, 3.6vw, 4.15rem);
+    font-size: clamp(2.6rem, 4.8vw, 4.8rem);
     font-weight: 700;
     letter-spacing: -0.015em;
     word-spacing: 0.06em;
-    line-height: 1.18;
-    margin-bottom: 1.4rem;
+    line-height: 1.15;
+    margin-bottom: 1.6rem;
     color: #0b0f19;
-    text-align: left;
+    text-align: center;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
     gap: 0.22em;
 }
 
 .hero-title-line {
     display: flex;
     align-items: baseline;
+    justify-content: center;
     white-space: nowrap;
 }
 
 .hero-title-line-accent {
     display: flex;
     align-items: baseline;
+    justify-content: center;
 }
 
 .for-text {
@@ -507,18 +512,21 @@ section {
 .hero-description {
     font-family: 'Inter', -apple-system, sans-serif;
     color: #475569;
-    font-size: clamp(1rem, 1.15vw, 1.18rem);
+    font-size: clamp(1.05rem, 1.25vw, 1.22rem);
     line-height: 1.6;
-    margin-bottom: 2rem;
-    max-width: 510px;
-    text-align: left;
+    margin-bottom: 2.2rem;
+    max-width: 580px;
+    text-align: center;
     font-weight: 400;
     letter-spacing: -0.01em;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .hero-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 16px;
     margin-bottom: 1.5rem;
 }
@@ -562,62 +570,10 @@ section {
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
-.hero-visual {
-    flex: 1;
-    min-width: 0;
-    width: 100%;
-    max-width: 660px;
-    aspect-ratio: 1.06 / 1;
-    max-height: min(650px, calc(100vh - 160px));
-    height: auto;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--bg-secondary);
-    border-radius: 40px;
-    position: relative;
-    overflow: hidden;
-}
-
-/* Laurel Wreath Award Badge (100% Exact Centered, Big, Transparent) */
-.ipad-award-badge {
-    position: absolute;
-    bottom: clamp(14px, 3.2%, 24px);
-    left: 0;
-    right: 0;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
-    pointer-events: none;
-    user-select: none;
-}
-
-.award-badge-img {
-    width: clamp(260px, 72%, 480px);
-    max-width: 90%;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto;
-    filter: drop-shadow(0 4px 14px rgba(15, 23, 42, 0.05));
-    transition: transform 0.3s ease;
-}
-
 /* Responsive Overrides */
 @media (max-width: 1200px) {
     .hero-section {
         gap: clamp(24px, 3vw, 40px);
-    }
-
-    .hero-visual {
-        border-radius: 34px;
-        max-height: min(580px, calc(100vh - 150px));
-    }
-
-    .award-badge-img {
-        width: clamp(240px, 70%, 420px);
     }
 }
 
@@ -625,9 +581,9 @@ section {
     .hero-section {
         flex-direction: column;
         justify-content: center;
-        text-align: left;
+        text-align: center;
         padding-top: 140px;
-        gap: 40px;
+        gap: 36px;
         min-height: auto;
     }
 
@@ -636,18 +592,18 @@ section {
         width: 100%;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        text-align: left;
+        align-items: center;
+        text-align: center;
     }
 
     .hero-title {
-        text-align: left;
-        align-items: flex-start;
-        font-size: clamp(2.2rem, 6vw, 3.2rem);
+        text-align: center;
+        align-items: center;
+        font-size: clamp(1.8rem, 4vw, 2.7rem);
     }
 
     .hero-title-line {
-        justify-content: flex-start;
+        justify-content: center;
         white-space: nowrap;
         flex-wrap: nowrap;
     }
@@ -657,37 +613,11 @@ section {
     }
 
     .hero-description {
-        text-align: left;
+        text-align: center;
     }
 
     .hero-actions {
-        justify-content: flex-start;
-    }
-
-    .hero-social-proof {
-        justify-content: flex-start;
-    }
-
-    .proof-text {
-        text-align: left;
-    }
-
-    .hero-visual {
-        width: 100%;
-        max-width: 560px;
-        aspect-ratio: 1.08 / 1;
-        min-height: 340px;
-        max-height: 500px;
-        margin: 0 auto;
-        border-radius: 30px;
-    }
-
-    .ipad-award-badge {
-        bottom: 16px;
-    }
-
-    .award-badge-img {
-        width: clamp(240px, 70%, 380px);
+        justify-content: center;
     }
 
     .nav-links {
@@ -791,30 +721,46 @@ section {
         padding-bottom: 40px !important;
         padding-left: 16px !important;
         padding-right: 16px !important;
-        gap: 30px;
+        gap: 20px;
         width: 100% !important;
         box-sizing: border-box !important;
     }
 
-    .hero-title {
-        font-size: clamp(1.85rem, 8vw, 2.6rem);
-    }
-
-    .hero-visual {
+    .hero-content {
         width: 100%;
         max-width: 100%;
-        aspect-ratio: 1.05 / 1;
-        min-height: 280px;
-        max-height: 380px;
-        border-radius: 22px;
+        padding: 0 4px;
+        box-sizing: border-box;
     }
 
-    .ipad-award-badge {
-        bottom: 12px;
+    .hero-title {
+        font-size: clamp(1.2rem, 5.2vw, 1.85rem);
+        text-align: center;
+        align-items: center;
+        line-height: 1.22;
+        letter-spacing: -0.02em;
+        word-spacing: 0;
+        margin-bottom: 1.2rem;
+        width: 100%;
     }
 
-    .award-badge-img {
-        width: clamp(200px, 78%, 320px);
+    .hero-title-line {
+        justify-content: center;
+        white-space: nowrap;
+        max-width: 100%;
+    }
+
+    .for-text {
+        margin-right: 0.16em;
+        white-space: nowrap;
+    }
+
+    .hero-description {
+        text-align: center;
+        font-size: clamp(0.88rem, 3.2vw, 1rem);
+        line-height: 1.55;
+        max-width: 92%;
+        margin-bottom: 1.8rem;
     }
 
     .hero-actions {
@@ -832,6 +778,34 @@ section {
         padding: 12px 20px !important;
         font-size: 0.88rem !important;
         white-space: nowrap !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-section {
+        padding-top: 105px !important;
+        padding-bottom: 36px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+        gap: 18px;
+    }
+
+    .hero-title {
+        font-size: clamp(1.05rem, 5vw, 1.35rem);
+        line-height: 1.25;
+        letter-spacing: -0.025em;
+        margin-bottom: 1rem;
+    }
+
+    .for-text {
+        margin-right: 0.12em;
+    }
+
+    .hero-description {
+        font-size: 0.88rem;
+        line-height: 1.5;
+        max-width: 100%;
+        margin-bottom: 1.5rem;
     }
 
     /* Founder Mobile */
@@ -2322,8 +2296,7 @@ footer {
         flex-direction: column;
     }
 
-    .hero-content,
-    .hero-visual {
+    .hero-content {
         width: 100%;
     }
 
